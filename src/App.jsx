@@ -1,0 +1,390 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
+import { initialGalleryItems } from './data/aarnaData';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import HomePage from './components/HomePage';
+import TeamPage from './components/TeamPage';
+import EventsPage from './components/EventsPage';
+import PortfoliosPage from './components/PortfoliosPage';
+import GalleryPage from './components/GalleryPage';
+import Modals from './components/Modals';
+import Preloader from './components/motion/Preloader';
+
+const VALID_ROUTES = ['home', 'team', 'events', 'portfolios', 'gallery'];
+
+function getHashRoute() {
+  const hash = window.location.hash.replace('#', '');
+  return VALID_ROUTES.includes(hash) ? hash : 'home';
+}
+
+export default function App() {
+  const [activeRoute, setActiveRoute] = useState(getHashRoute);
+  const [isDarkNav, setIsDarkNav] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  const [activeTeamFilter, setActiveTeamFilter] = useState('All');
+  const [activePortfolioFilter, setActivePortfolioFilter] = useState('All');
+  const [highlightedWingId, setHighlightedWingId] = useState(null);
+
+  const [photoOverrides, setPhotoOverrides] = useState({});
+  const [galleryItems, setGalleryItems] = useState(initialGalleryItems);
+  const [activeModal, setActiveModal] = useState(null);
+  const [toast, setToast] = useState({ message: 'Updated ✓', visible: false });
+
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 160, damping: 28, restDelta: 0.001 });
+
+  const marqueeRef = useRef(null);
+  const globalPhotoInputRef = useRef(null);
+  const galleryAddInputRef = useRef(null);
+  const uploadTargetIdRef = useRef(null);
+  const toastTimerRef = useRef(null);
+  const marqueeStateRef = useRef({ x: 0, lastScrollY: 0, scrollVel: 0 });
+
+  const showToast = useCallback((msg) => {
+    setToast({ message: msg, visible: true });
+    clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToast((prev) => ({ ...prev, visible: false }));
+    }, 2400);
+  }, []);
+
+  const updateNavbarTheme = useCallback((route) => {
+    if (route === 'portfolios') {
+      setIsDarkNav(true);
+      return;
+    }
+    const darkEl = document.querySelector(`#page-${route} .grid-ink`);
+    if (darkEl && darkEl.getBoundingClientRect().top < 96) {
+      setIsDarkNav(true);
+    } else {
+      setIsDarkNav(false);
+    }
+  }, []);
+
+  const navigateTo = useCallback(
+    (route, pushHash = true) => {
+      const target = VALID_ROUTES.includes(route) ? route : 'home';
+      setActiveRoute(target);
+      setMobileDrawerOpen(false);
+      setActiveModal(null);
+
+      if (pushHash && window.location.hash !== `#${target}`) {
+        window.history.pushState(null, '', `#${target}`);
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      requestAnimationFrame(() => updateNavbarTheme(target));
+    },
+    [updateNavbarTheme]
+  );
+
+  useEffect(() => {
+    const onHashChange = () => navigateTo(getHashRoute(), false);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [navigateTo]);
+
+  // Body scroll lock when modal or mobile drawer is open
+  useEffect(() => {
+    if (activeModal || mobileDrawerOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [activeModal, mobileDrawerOpen]);
+
+  // Keep navbar light/dark ink state synced with scroll
+  useEffect(() => {
+    const handleScroll = () => updateNavbarTheme(activeRoute);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [activeRoute, updateNavbarTheme]);
+
+  // Tactile tap/click ripple (works on mobile & desktop!)
+  useEffect(() => {
+    const onPointerDown = (e) => {
+      if (reducedMotion || e.target.closest('input, textarea, select')) return;
+      const r = document.createElement('span');
+      r.className = 'tap-ripple';
+      r.style.left = `${e.clientX}px`;
+      r.style.top = `${e.clientY}px`;
+      r.style.borderColor = Math.random() > 0.5 ? '#1B49A8' : '#E03E2D';
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 500);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [reducedMotion]);
+
+  // Smooth scroll-velocity driven marquee on Home (works on phones & desktop!)
+  useEffect(() => {
+    if (reducedMotion || activeRoute !== 'home') return undefined;
+
+    let rafId = 0;
+    const state = marqueeStateRef.current;
+    state.lastScrollY = window.scrollY;
+
+    const tick = () => {
+      const sy = window.scrollY;
+      const rawVel = sy - state.lastScrollY;
+      state.lastScrollY = sy;
+      state.scrollVel += (rawVel - state.scrollVel) * 0.14;
+
+      if (marqueeRef.current) {
+        state.x -= 0.72 + Math.min(Math.abs(state.scrollVel) * 0.18, 6);
+        const halfW = marqueeRef.current.scrollWidth / 2;
+        if (halfW > 0 && Math.abs(state.x) >= halfW) state.x = 0;
+        marqueeRef.current.style.transform = `translate3d(${state.x}px, 0, 0)`;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [activeRoute, reducedMotion]);
+
+  const spawnSparks = useCallback(
+    (x, y) => {
+      if (reducedMotion) return;
+      for (let i = 0; i < 10; i += 1) {
+        const sp = document.createElement('span');
+        sp.className = 'spark-particle';
+        sp.style.left = `${x}px`;
+        sp.style.top = `${y}px`;
+        sp.style.backgroundColor = i % 2 === 0 ? '#1B49A8' : '#E03E2D';
+        document.body.appendChild(sp);
+        const angle = (Math.PI * 2 * i) / 10;
+        const dist = 34 + Math.random() * 28;
+        sp.animate(
+          [
+            { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+            {
+              transform: `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${
+                Math.sin(angle) * dist
+              }px)) scale(0)`,
+              opacity: 0,
+            },
+          ],
+          { duration: 480, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+        ).onfinish = () => sp.remove();
+      }
+    },
+    [reducedMotion]
+  );
+
+  const jumpToTeamWing = useCallback(
+    (wingId) => {
+      setActiveTeamFilter(wingId);
+      navigateTo('team');
+      setTimeout(() => {
+        const rack = document.getElementById(`rack-${wingId}`);
+        if (rack) {
+          rack.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setHighlightedWingId(wingId);
+          setTimeout(() => setHighlightedWingId(null), 2200);
+        }
+      }, 120);
+    },
+    [navigateTo]
+  );
+
+  const jumpToPortfolioWing = useCallback(
+    (wingId) => {
+      setActivePortfolioFilter('All');
+      navigateTo('portfolios');
+      setTimeout(() => {
+        const card = document.getElementById(`pcard-${wingId}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setHighlightedWingId(wingId);
+          setTimeout(() => setHighlightedWingId(null), 2200);
+        }
+      }, 120);
+    },
+    [navigateTo]
+  );
+
+  const handleUploadRequest = useCallback((targetId) => {
+    uploadTargetIdRef.current = targetId;
+    globalPhotoInputRef.current?.click();
+  }, []);
+
+  const handleGlobalPhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    const targetId = uploadTargetIdRef.current;
+    if (!file || !targetId) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setPhotoOverrides((prev) => ({ ...prev, [targetId]: ev.target.result }));
+      showToast('Photo updated ✓');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleGalleryAddChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setGalleryItems((prev) => [
+        {
+          title: 'Community Upload',
+          cat: 'Behind the Scenes',
+          wingId: 'core',
+          wingName: 'Core Team',
+          img: ev.target.result,
+        },
+        ...prev,
+      ]);
+      showToast('Photo added to Gallery ✓');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleChangeLightboxIndex = useCallback(
+    (delta) => {
+      setActiveModal((prev) => {
+        if (!prev || prev.type !== 'lightbox') return prev;
+        const len = galleryItems.length;
+        const nextIdx = (((prev.idx + delta) % len) + len) % len;
+        return { type: 'lightbox', idx: nextIdx };
+      });
+    },
+    [galleryItems.length]
+  );
+
+  return (
+    <MotionConfig reducedMotion="user">
+      {/* Subtle cotton-paper grain overlay */}
+      <div className="paper-grain" aria-hidden="true" />
+
+      {/* Once-per-session painterly loading animation */}
+      <Preloader />
+
+      {/* Top Scroll Progress Hairline */}
+      <motion.div id="scroll-beam" style={{ scaleX }} aria-hidden="true" />
+
+      {/* Hidden Local Photo Upload Inputs */}
+      <input
+        type="file"
+        id="global-photo-input"
+        ref={globalPhotoInputRef}
+        onChange={handleGlobalPhotoChange}
+        accept="image/*"
+        className="hidden"
+      />
+      <input
+        type="file"
+        id="gallery-add-input"
+        ref={galleryAddInputRef}
+        onChange={handleGalleryAddChange}
+        accept="image/*"
+        className="hidden"
+      />
+
+      <Navbar
+        activeRoute={activeRoute}
+        isDarkNav={isDarkNav}
+        mobileDrawerOpen={mobileDrawerOpen}
+        setMobileDrawerOpen={setMobileDrawerOpen}
+        onNavigate={navigateTo}
+        onOpenApply={() => setActiveModal({ type: 'apply' })}
+      />
+
+      <main id="app-pages">
+        {activeRoute === 'home' && (
+          <HomePage
+            photoOverrides={photoOverrides}
+            onUploadRequest={handleUploadRequest}
+            onNavigate={navigateTo}
+            onOpenApply={() => setActiveModal({ type: 'apply' })}
+            onJumpToTeamWing={jumpToTeamWing}
+            marqueeRef={marqueeRef}
+            spawnSparks={spawnSparks}
+          />
+        )}
+
+        {activeRoute === 'team' && (
+          <TeamPage
+            activeTeamFilter={activeTeamFilter}
+            setActiveTeamFilter={setActiveTeamFilter}
+            highlightedWingId={highlightedWingId}
+            photoOverrides={photoOverrides}
+            onUploadRequest={handleUploadRequest}
+            onOpenMember={(wingId, pos) => setActiveModal({ type: 'member', wingId, pos })}
+            onJumpToPortfolioWing={jumpToPortfolioWing}
+            onOpenApply={() => setActiveModal({ type: 'apply' })}
+          />
+        )}
+
+        {activeRoute === 'events' && (
+          <EventsPage
+            photoOverrides={photoOverrides}
+            onUploadRequest={handleUploadRequest}
+            onOpenEvent={(eventId) => setActiveModal({ type: 'event', eventId })}
+            onOpenRecap={(idx) => setActiveModal({ type: 'recap', idx })}
+          />
+        )}
+
+        {activeRoute === 'portfolios' && (
+          <PortfoliosPage
+            activePortfolioFilter={activePortfolioFilter}
+            setActivePortfolioFilter={setActivePortfolioFilter}
+            highlightedWingId={highlightedWingId}
+            onOpenMember={(wingId, pos) => setActiveModal({ type: 'member', wingId, pos })}
+            onInspectWing={(wingId) => setActiveModal({ type: 'wing', wingId })}
+            onJumpToTeamWing={jumpToTeamWing}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {activeRoute === 'gallery' && (
+          <GalleryPage
+            galleryItems={galleryItems}
+            onAddGalleryPhotoRequest={() => galleryAddInputRef.current?.click()}
+            onOpenLightbox={(idx) => setActiveModal({ type: 'lightbox', idx })}
+            onJumpToPortfolioWing={jumpToPortfolioWing}
+          />
+        )}
+      </main>
+
+      <Footer
+        onNavigate={navigateTo}
+        onOpenApply={() => setActiveModal({ type: 'apply' })}
+      />
+
+      {/* Crisp Toast Notification */}
+      <div
+        id="toast-box"
+        className={`fixed bottom-6 left-1/2 z-[120] px-5 py-2.5 rounded-full bg-ink text-paper border border-white/15 text-xs font-semibold tracking-[0.04em] shadow-2xl pointer-events-none whitespace-nowrap ${
+          toast.visible ? 'show' : ''
+        }`}
+      >
+        {toast.message}
+      </div>
+
+      <Modals
+        activeModal={activeModal}
+        onClose={() => setActiveModal(null)}
+        onShowToast={showToast}
+        onJumpToPortfolioWing={jumpToPortfolioWing}
+        onJumpToTeamWing={jumpToTeamWing}
+        galleryItems={galleryItems}
+        photoOverrides={photoOverrides}
+        onChangeLightboxIndex={handleChangeLightboxIndex}
+      />
+    </MotionConfig>
+  );
+}

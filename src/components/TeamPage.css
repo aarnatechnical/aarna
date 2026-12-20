@@ -1,0 +1,508 @@
+/* =========================================================
+   SCOPED TEAM PAGE STYLES (#page-team ONLY)
+   Zero modifications to global index.css or any other page.
+   ========================================================= */
+
+/* Keep overflow-x clipped (NEVER overflow: hidden) so position: sticky works! */
+#page-team {
+  overflow-x: clip;
+  animation: tpFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes tpFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Crisp off-white architectural square grid canvas (28px × 28px, #e9edf2) */
+#page-team .tp-canvas {
+  background-color: #fcfcfd;
+  background-image:
+    linear-gradient(to right, #e9edf2 1px, transparent 1px),
+    linear-gradient(to bottom, #e9edf2 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Figma-style blue selection box around CREATORS */
+#page-team .tp-figma-box {
+  position: relative;
+  display: inline-block;
+  padding: 0.04em 0.24em 0.06em;
+  border: 1.5px solid #2563eb;
+  background-color: rgba(37, 99, 235, 0.04);
+}
+
+#page-team .tp-figma-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border: 1.75px solid #2563eb;
+  border-radius: 1.5px;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.22);
+  pointer-events: none;
+}
+
+/* Filter Pill Bar */
+#page-team .tp-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 4px 2px 6px;
+}
+
+#page-team .tp-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  #page-team .tp-filter-bar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+#page-team .tp-filter-pill {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #4b5563;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+#page-team .tp-filter-pill:hover {
+  border-color: #111827;
+  color: #111827;
+}
+
+#page-team .tp-filter-pill:active {
+  transform: scale(0.97);
+}
+
+#page-team .tp-filter-pill.is-active {
+  background: #0e0e10;
+  border-color: #0e0e10;
+  color: #fcfcfd;
+}
+
+/* Sticky Scroll-to-Horizontal-Reveal Outer Wrapper */
+#page-team .tp-section-outer {
+  position: relative;
+}
+
+/* Full-width rounded white team card */
+#page-team .tp-section-card {
+  position: relative;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 24px;
+  box-shadow:
+    0 12px 32px rgba(14, 14, 16, 0.045),
+    0 2px 6px rgba(14, 14, 16, 0.025);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#page-team .tp-section-card.is-sticky {
+  position: sticky;
+  top: 86px;
+}
+
+@media (max-width: 768px) {
+  #page-team .tp-section-card {
+    border-radius: 20px;
+  }
+
+  #page-team .tp-section-card.is-sticky {
+    top: 70px;
+  }
+}
+
+#page-team .tp-section-card.is-highlighted {
+  border-color: #2563eb;
+  box-shadow:
+    0 0 0 4px rgba(37, 99, 235, 0.16),
+    0 16px 38px rgba(14, 14, 16, 0.06);
+}
+
+/* Card Header */
+#page-team .tp-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+@media (max-width: 768px) {
+  #page-team .tp-card-header {
+    padding: 15px 16px 13px;
+  }
+}
+
+#page-team .tp-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #2563eb;
+  line-height: 1.25;
+}
+
+#page-team .tp-card-title {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: clamp(1.25rem, 2.3vw, 1.65rem);
+  letter-spacing: -0.03em;
+  color: #0e0e10;
+  line-height: 1.15;
+  margin-top: 2px;
+}
+
+#page-team .tp-card-subtitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  margin-top: 3px;
+  line-height: 1.3;
+}
+
+#page-team .tp-right-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #2563eb;
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 4px 2px;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+#page-team .tp-right-link:hover {
+  color: #d93025;
+  transform: translateX(1px);
+}
+
+#page-team .tp-step-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #111827;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+}
+
+#page-team .tp-step-btn:hover:not(:disabled) {
+  background: #0e0e10;
+  border-color: #0e0e10;
+  color: #ffffff;
+}
+
+#page-team .tp-step-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Clipped Horizontal Badge Viewport */
+#page-team .tp-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+}
+
+#page-team .tp-viewport.is-native-scroll {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#page-team .tp-viewport.is-native-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+#page-team .tp-track {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  will-change: transform;
+}
+
+#page-team .tp-track.is-centered {
+  justify-content: center;
+}
+
+/* Desktop slide slot: crisp spacing so 4–6 badges smoothly overflow & scroll */
+#page-team .tp-slide {
+  flex: 0 0 288px;
+  width: 288px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 16px 32px;
+}
+
+#page-team .tp-slide.is-single {
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 0 16px 32px;
+}
+
+#page-team .tp-track.is-core .tp-slide {
+  flex: 0 0 clamp(248px, 28%, 290px);
+  width: clamp(248px, 28%, 290px);
+}
+
+/* STRICT SINGLE-MEMBER VIEW ON MOBILE (<= 768px) */
+@media (max-width: 768px) {
+  #page-team .tp-track {
+    justify-content: flex-start !important;
+    width: 100%;
+  }
+
+  #page-team .tp-slide,
+  #page-team .tp-track.is-core .tp-slide,
+  #page-team .tp-slide.is-single {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    padding: 0 16px 26px;
+    scroll-snap-align: center;
+  }
+}
+
+/* =========================================================
+   HANGING LANYARD ID CARD
+   ========================================================= */
+#page-team .tp-lanyard-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 236px;
+  transform-origin: top center;
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (hover: hover) {
+  #page-team .tp-lanyard-wrap:hover {
+    transform: rotate(0deg) translateY(-4px) scale(1.02) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #page-team .tp-lanyard-wrap {
+    max-width: 232px;
+  }
+}
+
+#page-team .tp-strap {
+  width: 18px;
+  height: 46px;
+  position: relative;
+  border-radius: 0 0 2px 2px;
+  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(14, 14, 16, 0.08);
+}
+
+@media (max-width: 768px) {
+  #page-team .tp-strap {
+    width: 16px;
+    height: 36px;
+  }
+}
+
+#page-team .tp-strap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 2px,
+    transparent 2px,
+    transparent 5px
+  );
+  pointer-events: none;
+}
+
+#page-team .tp-strap-red {
+  background: linear-gradient(90deg, #b3241c 0%, #d93025 46%, #eb5c52 58%, #9e1f18 100%);
+}
+
+#page-team .tp-strap-blue {
+  background: linear-gradient(90deg, #1b46a8 0%, #2563eb 46%, #5685f0 58%, #163b91 100%);
+}
+
+/* White rounded plastic ID badge holder */
+#page-team .tp-badge-holder {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 10px 10px 11px;
+  box-shadow:
+    0 18px 34px rgba(14, 14, 16, 0.085),
+    0 4px 10px rgba(14, 14, 16, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  text-align: center;
+  appearance: none;
+  display: block;
+}
+
+#page-team .tp-badge-holder:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+#page-team .tp-punch-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+#page-team .tp-punch-slot {
+  width: 34px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e9edf2;
+  border: 1px solid #d7dce3;
+  box-shadow: inset 0 1px 2px rgba(14, 14, 16, 0.08);
+}
+
+#page-team .tp-punch-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #e9edf2;
+  border: 1px solid #d7dce3;
+}
+
+#page-team .tp-badge-inner {
+  background: #ffffff;
+  border: 1px solid #edf0f4;
+  border-radius: 10px;
+  padding: 12px 12px 11px;
+}
+
+#page-team .tp-portrait-box {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 10px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+
+@media (max-width: 768px) {
+  #page-team .tp-portrait-box {
+    width: 108px;
+    height: 108px;
+    margin-bottom: 9px;
+  }
+}
+
+#page-team .tp-upload-trigger {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: rgba(14, 14, 16, 0.82);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+  z-index: 5;
+}
+
+@media (hover: hover) {
+  #page-team .tp-badge-shell .tp-upload-trigger {
+    opacity: 0;
+  }
+  #page-team .tp-badge-shell:hover .tp-upload-trigger,
+  #page-team .tp-badge-shell:focus-within .tp-upload-trigger {
+    opacity: 1;
+  }
+}
+
+#page-team .tp-upload-trigger:hover {
+  background: #2563eb;
+  transform: scale(1.08);
+}
+
+/* Segmented Progress Footer */
+#page-team .tp-card-footer {
+  padding: 10px 24px 16px;
+  border-top: 1px solid #f1f5f9;
+}
+
+@media (max-width: 768px) {
+  #page-team .tp-card-footer {
+    padding: 10px 16px 14px;
+  }
+}
+
+#page-team .tp-segments {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+}
+
+#page-team .tp-segment {
+  height: 4px;
+  border-radius: 9999px;
+  background: #e5e7eb;
+  transition: background-color 0.25s ease;
+}
+
+#page-team .tp-segment.is-filled {
+  background: #2563eb;
+}
+
+/* Reduced motion: disable sticky hover/scale jitter */
+@media (prefers-reduced-motion: reduce) {
+  #page-team,
+  #page-team .tp-lanyard-wrap,
+  #page-team .tp-segment {
+    animation: none !important;
+    transition: none !important;
+  }
+}
