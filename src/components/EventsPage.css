@@ -1,0 +1,441 @@
+/* =========================================================
+   SCOPED EVENTS PAGE STYLES (#page-events ONLY)
+   Zero modifications to global index.css or any other page.
+   ========================================================= */
+
+#page-events {
+  overflow-x: clip;
+  animation: epFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes epFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Crisp off-white architectural square grid canvas (28px × 28px, #e9edf2) */
+#page-events .ep-canvas {
+  background-color: #fcfcfd;
+  background-image:
+    linear-gradient(to right, #e9edf2 1px, transparent 1px),
+    linear-gradient(to bottom, #e9edf2 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Figma-style blue selection box around EVENTS */
+#page-events .ep-figma-box {
+  position: relative;
+  display: inline-block;
+  padding: 0.04em 0.22em 0.07em;
+  border: 1.5px solid #2563eb;
+  background-color: rgba(37, 99, 235, 0.04);
+}
+
+#page-events .ep-figma-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border: 1.75px solid #2563eb;
+  border-radius: 1.5px;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.22);
+  pointer-events: none;
+}
+
+/* Filter Pill Bar */
+#page-events .ep-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 3px 2px 5px;
+}
+
+#page-events .ep-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+#page-events .ep-filter-pill {
+  flex-shrink: 0;
+  padding: 9px 17px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #4b5563;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+}
+
+#page-events .ep-filter-pill:hover {
+  border-color: #0e0e10;
+  color: #0e0e10;
+}
+
+#page-events .ep-filter-pill:active {
+  transform: scale(0.97);
+}
+
+#page-events .ep-filter-pill.is-active {
+  background: #0e0e10;
+  border-color: #0e0e10;
+  color: #fcfcfd;
+}
+
+#page-events .ep-jump-pill {
+  flex-shrink: 0;
+  padding: 8px 13px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px dashed #cbd5e1;
+  background: rgba(255, 255, 255, 0.72);
+  color: #475569;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+#page-events .ep-jump-pill:hover {
+  border-color: #2563eb;
+  border-style: solid;
+  color: #2563eb;
+  background: #ffffff;
+}
+
+/* =========================================================
+   STRICT ONE-BY-ONE FULL-WIDTH SHOWCASE CARDS
+   ========================================================= */
+#page-events .ep-showcase-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+#page-events .ep-showcase-card {
+  position: relative;
+  width: min(1360px, calc(100% - 32px));
+  height: clamp(440px, 76vh, 800px);
+  margin-inline: auto;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #0b0b0e;
+  box-shadow:
+    0 24px 58px rgba(14, 14, 16, 0.16),
+    0 6px 18px rgba(14, 14, 16, 0.08);
+  scroll-margin-top: 96px;
+}
+
+#page-events .ep-showcase-card:focus-visible {
+  outline: 2.5px solid #2563eb;
+  outline-offset: 4px;
+}
+
+@media (max-width: 768px) {
+  #page-events .ep-showcase-stack {
+    gap: 22px;
+  }
+
+  #page-events .ep-showcase-card {
+    width: calc(100% - 24px);
+    height: clamp(440px, 68vh, 640px);
+    border-radius: 20px;
+    scroll-margin-top: 76px;
+  }
+}
+
+/* Top & Bottom subtle dark gradients for crisp white legibility */
+#page-events .ep-overlay-top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 40%;
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 8, 12, 0.72) 0%,
+    rgba(8, 8, 12, 0.28) 46%,
+    rgba(8, 8, 12, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+#page-events .ep-overlay-bottom {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 36%;
+  background: linear-gradient(
+    to top,
+    rgba(8, 8, 12, 0.76) 0%,
+    rgba(8, 8, 12, 0.26) 46%,
+    rgba(8, 8, 12, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Glass pills inside showcase frames */
+#page-events .ep-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(14, 14, 18, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+#page-events .ep-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(14, 14, 18, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+#page-events .ep-glass-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+#page-events .ep-glass-btn:active {
+  transform: scale(0.94);
+}
+
+#page-events .ep-glass-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Pulsing red live dot for GLIMPSE FILM */
+@keyframes epPulseDot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 5px rgba(239, 68, 68, 0);
+  }
+}
+
+#page-events .ep-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #ef4444;
+  animation: epPulseDot 1.8s ease-in-out infinite;
+}
+
+/* =========================================================
+   SKILL QUEST: CAROUSEL, KEN BURNS & KINETIC REEL
+   ========================================================= */
+#page-events .ep-slide-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+#page-events .ep-slide-item {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Subtle right-edge peek of next slide on mobile */
+@media (max-width: 768px) {
+  #page-events .ep-slide-track.has-mobile-peek {
+    gap: 10px;
+    padding-left: 0;
+  }
+
+  #page-events .ep-slide-track.has-mobile-peek .ep-slide-item {
+    flex: 0 0 92%;
+    width: 92%;
+    border-radius: 0 14px 14px 0;
+  }
+}
+
+@keyframes epKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.075) translate3d(-1.4%, -1%, 0);
+  }
+}
+
+#page-events .ep-ken-burns {
+  will-change: transform;
+}
+
+#page-events .ep-ken-burns.is-animating {
+  animation: epKenBurns 4.8s ease-out forwards;
+}
+
+/* Kinetic Reel continuous infinite horizontal marquee */
+@keyframes epReelMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+#page-events .ep-reel-track {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  height: 100%;
+  width: max-content;
+  padding: 0 7px;
+  animation: epReelMarquee 26s linear infinite;
+  will-change: transform;
+}
+
+#page-events .ep-reel-track.is-paused {
+  animation-play-state: paused;
+}
+
+#page-events .ep-reel-card {
+  position: relative;
+  height: 100%;
+  width: clamp(280px, 46vw, 560px);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  #page-events .ep-reel-card {
+    width: 82vw;
+  }
+}
+
+/* Dark placeholder frames when image `src` is empty */
+#page-events .ep-placeholder-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* =========================================================
+   ISHANYA: CINEMATIC FALLBACK CANVAS & RANGE SCRUBBER
+   ========================================================= */
+@keyframes epCinemaDrift {
+  0%, 100% {
+    transform: scale(1) translate3d(-2%, -1%, 0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.14) translate3d(3%, 2%, 0);
+    opacity: 0.95;
+  }
+}
+
+#page-events .ep-cinema-glow {
+  animation: epCinemaDrift 10s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+#page-events .ep-cinema-glow.is-paused {
+  animation-play-state: paused;
+}
+
+#page-events .ep-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+
+#page-events .ep-scrubber:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-radius: 9999px;
+}
+
+#page-events .ep-scrubber::-webkit-slider-runnable-track {
+  height: 3.5px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+#page-events .ep-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: #ffffff;
+  margin-top: -3.75px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease;
+}
+
+#page-events .ep-scrubber:hover::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+
+#page-events .ep-scrubber::-moz-range-track {
+  height: 3.5px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+#page-events .ep-scrubber::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: none;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  #page-events,
+  #page-events .ep-live-dot,
+  #page-events .ep-ken-burns,
+  #page-events .ep-reel-track,
+  #page-events .ep-cinema-glow {
+    animation: none !important;
+  }
+
+  #page-events .ep-slide-track {
+    transition-duration: 0.01ms !important;
+  }
+}
